@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="css/home.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSE NETWORKS - Обучение этичному хакингу</title>
+    <style>
+        /* Дополнительные стили для нового функционала */
+        .content-container {
+            position: relative;
+            z-index: 10;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            color: #0ff;
+        }
+
+        .threat-selection {
+            margin: 20px 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .threat-item {
+            padding: 15px;
+            margin: 10px 0;
+            background-color: rgba(0, 150, 255, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .threat-item:hover {
+            background-color: rgba(0, 150, 255, 0.4);
+            transform: translateX(5px);
+        }
+
+        .solution-options {
+            display: none;
+            margin: 20px 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .solution-option {
+            padding: 12px;
+            margin: 8px 0;
+            background-color: rgba(0, 200, 0, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .solution-option:hover {
+            background-color: rgba(0, 200, 0, 0.4);
+        }
+
+        .custom-solution {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .custom-solution textarea {
+            width: 100%;
+            min-height: 100px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid #0ff;
+            border-radius: 5px;
+            padding: 10px;
+            color: #fff;
+        }
+
+        .generate-report {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .report-button {
+            background-color: #0ff;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .report-button:hover {
+            background-color: #0cc;
+            transform: translateY(-2px);
+        }
+
+        .report-preview {
+            display: none;
+            margin-top: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* Стили для отчета */
+        .report-content {
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 768px) {
+            .content-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg">
+        <div class="matrix-gradient"></div>
+        <div class="matrix-grid"></div>
+        <div id="matrix-lines"></div>
+        <div class="matrix-fade-top"></div>
+        <div class="matrix-fade-bottom"></div>
+    </div>
+
+    <header>
+        <div class="left-section">
+            <div class="logo">
+                <div></div>
+            </div>
+            <h1 class="brand-text">ECLIPSE NETWORKS</h1>
+        </div>
+
+        <nav id="nav-links">
+            <a href="home.html" class="active">Обратно на главную</a>
+        </nav>
+    </header>
+
+    <div class="content-container">
+        <h2>этичный хакинг</h2>
+        <p>Выберите тип угрозы для симуляции:</p>
+
+        <div class="threat-selection" id="threatSelection">
+        </div>
+
+        <div class="solution-options" id="solutionOptions">
+        </div>
+
+        <div class="custom-solution" id="customSolution">
+            <h3>Опишите ваше решение:</h3>
+            <textarea id="solutionDescription" placeholder="Опишите, как вы решили проблему или что не получилось..."></textarea>
+        </div>
+
+        <div class="generate-report" id="reportSection">
+            <button class="report-button" id="generateReportBtn">Сгенерировать отчет</button>
+        </div>
+
+        <div class="report-preview" id="reportPreview">
+            <h3>Предварительный просмотр отчета</h3>
+            <div class="report-content" id="reportContent"></div>
+            <a id="downloadReport" style="display: block; margin-top: 10px; color: #0ff;">Скачать PDF</a>
+        </div>
+    </div>
+
+    <script>
+        const linesContainer = document.getElementById('matrix-lines');
+        const numLines = 80;
+        for (let i = 0; i < numLines; i++) {
+            const line = document.createElement('div');
+            line.className = 'matrix-line';
+            line.style.left = Math.random() * 100 + '%';
+            const duration = 8 + Math.random() * 6;
+            line.style.animationDuration = duration + 's';
+            line.style.animationDelay = -(Math.random() * duration) + 's';
+            linesContainer.appendChild(line);
+        }
+
+        // Функционал для активной ссылки
+        function setActiveLink() {
+            const links = document.querySelectorAll('#nav-links a');
+            const currentPath = window.location.pathname.split('/').pop();
+            const currentFile = currentPath ? currentPath.split('?')[0] : '';
+
+            links.forEach(link => {
+                link.classList.remove('active');
+                const linkHref = link.getAttribute('href');
+                if (linkHref === currentFile) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('load', setActiveLink);
+
+        // Данные для угроз (в реальном проекте это будет загружаться с сервера)
+        const threatsData = [
+            {
+                id: 'sql_injection',
+                name: 'SQL Инъекция',
+                description: 'Уязвимость, позволяющая выполнение произвольных SQL-запросов',
+                solutions: [
+                    'Использовать prepared statements с параметрами',
+                    'Экранировать все входные данные',
+                    'Использовать ORM-фреймворки',
+                    'Применять принцип наименьших привилегий для БД'
+                ]
+            },
+            {
+                id: 'xss',
+                name: 'Cross-Site Scripting (XSS)',
+                description: 'Внедрение вредоносного скрипта на веб-страницу',
+                solutions: [
+                    'Использовать Content Security Policy (CSP)',
+                    'Экранировать все выходные данные',
+                    'Использовать безопасные библиотеки для рендеринга HTML',
+                    'Установить правильные HTTP-заголовки (X-XSS-Protection)'
+                ]
+            },
+            {
+                id: 'csrf',
+                name: 'CSRF (Cross-Site Request Forgery)',
+                description: 'Подделка запросов от имени авторизованного пользователя',
+                solutions: [
+                    'Использовать CSRF-тоkens для всех форм',
+                    'Проверять референцер (Referer) заголовок',
+                    'Использовать SameSite cookies',
+                    'Ограничивать методы для изменяющих данных запросов (POST, PUT, DELETE)'
+                ]
+            },
+            {
+                id: 'brute_force',
+                name: 'Брутфорс атак',
+                description: 'Подбор паролей методом перебора',
+                solutions: [
+                    'Включить лимитирование попыток входа',
+                    'Использовать MFA (многофакторную аутентификацию)',
+                    'Требовать сложные пароли (длина, спецсимволы)',
+                    'Блокировать IP после нескольких неудачных попыток'
+                ]
+            }
+        ];
+
+        // Текущая выбранная угроза
+        let currentThreat = null;
+
+        // Инициализация интерфейса
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем список угроз
+            const threatSelection = document.getElementById('threatSelection');
+            threatsData.forEach(threat => {
+                const threatElement = document.createElement('div');
+                threatElement.className = 'threat-item';
+                threatElement.textContent = threat.name;
+                threatElement.addEventListener('click', () => selectThreat(threat));
+                threatSelection.appendChild(threatElement);
+            });
+
+            // Обработчик генерации отчета
+            document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+            document.getElementById('downloadReport').addEventListener('click', downloadReport);
+        });
+
+        // Функция выбора угрозы
+        function selectThreat(threat) {
+            currentThreat = threat;
+
+            // Показываем варианты решений
+            const solutionOptions = document.getElementById('solutionOptions');
+            solutionOptions.innerHTML = '';
+
+            const heading = document.createElement('h3');
+            heading.textContent = `Варианты решения для "${threat.name}":`;
+            solutionOptions.appendChild(heading);
+
+            const description = document.createElement('p');
+            description.textContent = threat.description;
+            solutionOptions.appendChild(description);
+
+            // Добавляем варианты решений
+            threat.solutions.forEach((solution, index) => {
+                const solutionElement = document.createElement('div');
+                solutionElement.className = 'solution-option';
+                solutionElement.textContent = solution;
+                solutionElement.addEventListener('click', () => selectSolution(solution));
+                solutionOptions.appendChild(solutionElement);
+            });
+
+            // Показываем блок с решениями
+            solutionOptions.style.display = 'block';
+            document.getElementById('customSolution').style.display = 'none';
+            document.getElementById('reportSection').style.display = 'none';
+        }
+
+        // Функция выбора решения
+        function selectSolution(selectedSolution) {
+            // Скрываем варианты решений
+            document.getElementById('solutionOptions').style.display = 'none';
+
+            // Показываем блок генерации отчета
+            document.getElementById('reportSection').style.display = 'block';
+
+            // Сохраняем выбранное решение
+            sessionStorage.setItem('selectedThreat', JSON.stringify(currentThreat));
+            sessionStorage.setItem('selectedSolution', selectedSolution);
+            sessionStorage.setItem('reportGenerated', 'false');
+        }
+
+        // Функция для переключения на описание своей проблемы
+        function showCustomSolution() {
+            document.getElementById('solutionOptions').style.display = 'none';
+            document.getElementById('customSolution').style.display = 'block';
+            document.getElementById('reportSection').style.display = 'block';
+        }
+
+        // Генерация отчета
+        function generateReport() {
+            const reportPreview = document.getElementById('reportPreview');
+            const reportContent = document.getElementById('reportContent');
+
+            // Получаем данные
+            const selectedThreat = JSON.parse(sessionStorage.getItem('selectedThreat'));
+            const selectedSolution = sessionStorage.getItem('selectedSolution');
+            const customSolution = document.getElementById('solutionDescription').value;
+            const now = new Date();
+
+            // Формируем отчет
+            let reportText = `
+=== ОТЧЕТ ОБ УСТРАНЕНИИ УГРОЗЫ ===
+Дата: ${now.toLocaleString()}
+Тип угрозы: ${selectedThreat.name}
+Описание угрозы: ${selectedThreat.description}
+
+`;
+
+            if (selectedSolution) {
+                reportText += `
+Решение из предложенных: ${selectedSolution}
+`;
+            } else if (customSolution) {
+                reportText += `
+Описание пользовательского решения:
+${customSolution}
+`;
+            } else {
+                reportText += 'Выберите хотя бы один вариант решения или опишите своё решение.';
+            }
+
+            reportText += `
+=== РЕКОМЕНДАЦИИ ===
+1. Всегда валидируйте и экранируйте входные данные
+2. Используйте принципы безопасности по умолчанию
+3. Регулярно обновляйте зависимости
+4. Проводите пентесты перед выпуском в продакшен
+`;
+
+            // Отображаем отчет
+            reportContent.innerHTML = reportText;
+            reportPreview.style.display = 'block';
+
+            // Сохраняем в сессию, что отчет сгенерирован
+            sessionStorage.setItem('reportGenerated', 'true');
+        }
+
+        // Загрузка отчета в формате PDF (простая реализация черезBlob)
+        function downloadReport() {
+            const reportText = document.getElementById('reportContent').textContent;
+            const blob = new Blob([reportText], { type: 'text/plain' });
+
+            // Для более полноценного PDF можно использовать jsPDF библиотеку
+            // Здесь простая реализация через текстовый файл
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `report_${new Date().toISOString()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Добавляем кнопку для ручного ввода решения
+        const showCustomBtn = document.createElement('button');
+        showCustomBtn.textContent = 'Описать свою проблему';
+        showCustomBtn.style.backgroundColor = 'transparent';
+        showCustomBtn.style.color = '#0ff';
+        showCustomBtn.style.border = '1px solid #0ff';
+        showCustomBtn.style.padding = '8px 15px';
+        showCustomBtn.style.borderRadius = '5px';
+        showCustomBtn.style.cursor = 'pointer';
+        showCustomBtn.style.marginTop = '10px';
+        showCustomBtn.addEventListener('click', showCustomSolution);
+
+        document.getElementById('solutionOptions').appendChild(showCustomBtn);
+    </script>
+</body>
+</html>
